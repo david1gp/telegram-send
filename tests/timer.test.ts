@@ -337,7 +337,7 @@ test("formats logs_cleanup counts as categorized details without counts in the h
   const result = await telegramTimerRun({
     command: commandFor(
       [
-        "console.log('== summary: deleted=3 trimmed=0 pruned_inv=1 dir=/home/fabian/.config/timers/logs')",
+        "console.log('== summary: deleted=3 trimmed=0 pruned_inv=1 dir=/home/example/.config/timers/logs')",
         "console.log('deleted: a.log b.log c.log')",
         "console.log('pruned_inv: job.last.log.10')",
         "console.log('UPDATE_APPLIED=1')",
@@ -368,7 +368,7 @@ test("does not notify a marked successful logs_cleanup summary when every count 
   let fetchCalls = 0
   const result = await telegramTimerRun({
     command: commandFor(
-      "console.log('== summary: deleted=0 trimmed=0 pruned_inv=0 dir=/home/fabian/.config/timers/logs'); console.log('UPDATE_APPLIED=1')",
+      "console.log('== summary: deleted=0 trimmed=0 pruned_inv=0 dir=/home/example/.config/timers/logs'); console.log('UPDATE_APPLIED=1')",
     ),
     configuration: { botToken: "token", chatId: "chat" },
     env: { HOME: directory, XDG_CONFIG_HOME: directory },
