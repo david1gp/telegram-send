@@ -532,7 +532,7 @@ async function telegramTimerRun(options: TelegramTimerRunOptions): Promise<Resul
         stderr.write("tg-timer: Telegram message sent\n")
         return createResult({ exitCode, lastLogFile, notificationAttempted, notified: true })
       }
-      stderr.write("tg-timer: HTML message failed; retrying as plain text\n")
+      stderr.write(`tg-timer: HTML message failed: ${messageResult.errorMessage}; retrying as plain text\n`)
       const plainMessageResult = await telegramMessageSend({
         alert: false,
         configuration: options.configuration,
@@ -546,7 +546,7 @@ async function telegramTimerRun(options: TelegramTimerRunOptions): Promise<Resul
         stderr.write("tg-timer: Telegram message sent (plain text)\n")
         return createResult({ exitCode, lastLogFile, notificationAttempted, notified: true })
       }
-      stderr.write("tg-timer: Telegram message send failed entirely\n")
+      stderr.write(`tg-timer: Telegram message send failed entirely: ${plainMessageResult.errorMessage}\n`)
       return createResult({ exitCode, lastLogFile, notificationAttempted, notified: false })
     }
     const alert = exitCode !== 0
@@ -565,7 +565,7 @@ async function telegramTimerRun(options: TelegramTimerRunOptions): Promise<Resul
       stderr.write("tg-timer: Telegram document uploaded\n")
       return createResult({ exitCode, lastLogFile, notificationAttempted, notified: true })
     }
-    stderr.write("tg-timer: HTML document caption failed; retrying as plain text\n")
+    stderr.write(`tg-timer: HTML document caption failed: ${htmlResult.errorMessage}; retrying as plain text\n`)
     const plainResult = await telegramDocumentSend({
       alert,
       caption: timerCaptionSelect(plainCaption, plainHeader),
@@ -580,7 +580,7 @@ async function telegramTimerRun(options: TelegramTimerRunOptions): Promise<Resul
       stderr.write("tg-timer: Telegram document uploaded (plain caption)\n")
       return createResult({ exitCode, lastLogFile, notificationAttempted, notified: true })
     }
-    stderr.write("tg-timer: Telegram document upload failed entirely\n")
+    stderr.write(`tg-timer: Telegram document upload failed entirely: ${plainResult.errorMessage}\n`)
     return createResult({ exitCode, lastLogFile, notificationAttempted, notified: false })
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

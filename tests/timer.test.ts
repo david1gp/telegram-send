@@ -213,6 +213,7 @@ test("streams command output, preserves failure status, and alerts with a docume
 test("retries a failed HTML message as plain text without changing the command status", async () => {
   const directory = await testDirectory()
   const captions: string[] = []
+  let stderr = ""
   const result = await telegramTimerRun({
     command: commandFor("console.log('UPDATE_APPLIED=1')"),
     configuration: { botToken: "token", chatId: "chat" },
@@ -224,14 +225,38 @@ test("retries a failed HTML message as plain text without changing the command s
         : new Response(JSON.stringify({ ok: true }), { status: 200 })
     },
     name: "updated job",
+    stderr: { write: (text) => (stderr += text) },
   })
 
+  expect(stderr).toContain("HTML message failed: sendMessage failed: bad HTML; retrying as plain text")
   expect(result.success).toBe(true)
   if (!result.success) return
   expect(result.data.exitCode).toBe(0)
   expect(captions).toHaveLength(2)
   expect(captions[0]).toContain("<b>updated job</b>")
   expect(captions[1]).toContain("updated job: ok")
+})
+
+test("reports the HTML document error and retries a failed job with a plain caption", async () => {
+  const directory = await testDirectory()
+  let stderr = ""
+  let attempts = 0
+  const result = await telegramTimerRun({
+    command: commandFor("process.exit(7)"),
+    configuration: { botToken: "token", chatId: "chat" },
+    env: { HOME: directory, XDG_CONFIG_HOME: directory },
+    fetch: async () => {
+      attempts++
+      return attempts === 1
+        ? new Response(JSON.stringify({ ok: false, description: "bad caption" }), { status: 400 })
+        : new Response(JSON.stringify({ ok: true }), { status: 200 })
+    },
+    name: "failed job",
+    stderr: { write: (text) => (stderr += text) },
+  })
+  expect(result.success && result.data.exitCode).toBe(7)
+  expect(attempts).toBe(2)
+  expect(stderr).toContain("HTML document caption failed: sendDocument failed: bad caption; retrying as plain text")
 })
 
 test("summarizes changed packages with their names and classifications in HTML and plain captions", async () => {

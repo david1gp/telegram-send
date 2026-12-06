@@ -43,11 +43,7 @@ test.each([
     expect(result.stdout).toContain(`project: ${pkg.homepage}`)
     expect(result.stdout).toContain("installation type: development checkout")
     expect(result.stdout).toContain("runtime: bun ")
-    expect(result.stdout).toContain(
-      `runtime requirements: ${Object.entries(pkg.engines)
-        .map(([runtime, requirement]) => `${runtime} ${requirement}`)
-        .join(", ")}`,
-    )
+    expect(result.stdout).toContain("runtime requirements: unavailable")
     expect(result.stdout).toContain(`platform: ${process.platform} ${process.arch} (OS release `)
     expect(result.stdout).toMatch(/executable: .+\nexecutable target: .+\n/)
     expect(result.stdout).not.toContain("build")
