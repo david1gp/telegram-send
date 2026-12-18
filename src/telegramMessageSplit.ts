@@ -87,8 +87,8 @@ function htmlTextSplit(text: string, limit: number): string[] {
       break
     }
 
-    let cutLength = currentBudget
-    let candidate = remaining.slice(0, cutLength)
+    const cutLength = currentBudget
+    const candidate = remaining.slice(0, cutLength)
 
     const paragraphBreak = candidate.lastIndexOf("\n\n")
     const lineBreak = candidate.lastIndexOf("\n")
