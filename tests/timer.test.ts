@@ -890,3 +890,66 @@ test("escapes HTML in fallback failure detail", async () => {
   expect(caption).toContain("&lt;b&gt;oops&lt;/b&gt; broke")
   expect(caption).not.toContain("<b>oops</b>")
 })
+
+test("keeps the child exit code and writes a bounded last-run log for output over 100 MB", async () => {
+  const directory = await testDirectory()
+  const chunkBytes = 1024 * 1024
+  const script = `const chunk = Buffer.alloc(${chunkBytes}, 120); for (let i = 0; i < 110; i += 1) process.stdout.write(chunk); process.exitCode = 1`
+  const documents: string[] = []
+  const result = await telegramTimerRun({
+    command: commandFor(script),
+    configuration: { botToken: "token", chatId: "chat" },
+    env: { HOME: directory, XDG_CONFIG_HOME: directory },
+    fetch: async (_input, init) => {
+      const file = (init?.body as FormData).get("document") as File
+      documents.push(`${file.size}`)
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    },
+    name: "huge_output",
+    stderr: { write: () => undefined },
+    stdout: { write: () => undefined },
+  })
+
+  expect(result.success && result.data.exitCode).toBe(1)
+  expect(result.success && result.data.notified).toBe(true)
+  const lastLog = await readFile(join(directory, "timers", "logs", "huge_output.last.log"))
+  expect(lastLog.byteLength).toBeLessThan(40 * 1024 * 1024)
+  expect(lastLog.toString("utf8")).toContain("\nexit: 1\n")
+  expect(lastLog.toString("utf8")).toContain("(stdout is 115343360 bytes - showing the last 16777216 bytes)")
+  expect(documents).toHaveLength(1)
+  expect(Number(documents[0])).toBeLessThan(45 * 1024 * 1024)
+})
+
+test("keeps the child exit code, writes last.log with a note, and alerts when post-processing throws", async () => {
+  const directory = await testDirectory()
+  const texts: string[] = []
+  let clockCalls = 0
+  const result = await telegramTimerRun({
+    command: commandFor("console.log('partial output'); process.exit(4)"),
+    configuration: { botToken: "token", chatId: "chat" },
+    env: { HOME: directory, XDG_CONFIG_HOME: directory },
+    fetch: async (input, init) => {
+      texts.push(timerRequestText(input, init).text)
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    },
+    name: "broken_post",
+    now: () => {
+      clockCalls += 1
+      if (clockCalls === 2) throw new Error("clock unavailable")
+      return new Date()
+    },
+    stderr: { write: () => undefined },
+    stdout: { write: () => undefined },
+  })
+
+  expect(result.success).toBe(true)
+  if (!result.success) return
+  expect(result.data.exitCode).toBe(4)
+  expect(result.data.processingError).toContain("clock unavailable")
+  const lastLog = await readFile(join(directory, "timers", "logs", "broken_post.last.log"), "utf8")
+  expect(lastLog).toContain("exit: 4")
+  expect(lastLog).toContain("note: tg-timer could not finish processing the output: clock unavailable")
+  expect(lastLog).toContain("partial output")
+  expect(texts).toHaveLength(1)
+  expect(texts[0]).toContain("tg-timer post-processing failed (clock unavailable); exit code 4")
+})

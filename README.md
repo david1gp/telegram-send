@@ -96,7 +96,7 @@ Every run is saved at:
 ${XDG_CONFIG_HOME:-$HOME/.config}/timers/logs/NAME.last.log
 ```
 
-The current log includes run metadata followed by `=== stdout ===` and `=== stderr ===` sections, plus an optional `=== log-file PATH ===` section. Nine rotated snapshots (`.1` through `.9`) are retained. Included log files are limited to 200 KB by default, and notification documents to 45 MB. Set `TG_TIMER_DEBUG=1` for capture, summary, and upload diagnostics on stderr. `TG_TIMER_PREFIX` and `TG_TIMER_HOST` customize the notification prefix and host label.
+The current log includes run metadata followed by `=== stdout ===` and `=== stderr ===` sections, plus an optional `=== log-file PATH ===` section. Nine rotated snapshots (`.1` through `.9`) are retained. Each captured stream (stdout and stderr) keeps only its last 16 MB in the last-run log and the notification document, and notification documents are limited to 45 MB. Output is streamed to disk and never loaded whole, so very large output does not exhaust memory. Included log files are limited to 200 KB by default. Set `TG_TIMER_DEBUG=1` for capture, summary, and upload diagnostics on stderr. `TG_TIMER_PREFIX` and `TG_TIMER_HOST` customize the notification prefix and host label.
 
 ## Library
 
@@ -146,7 +146,7 @@ const chatIds = await telegramChatIdGet({ configuration: { botToken: "123456:rep
 
 - Missing CLI arguments print usage and exit with code `2`.
 - Configuration, unreadable files, network errors, and Telegram API errors are reported as `tg: ...` or `tg-timer: ...` and exit with code `1`.
-- `tg-timer` preserves the wrapped command's exit code.
+- `tg-timer` preserves the wrapped command's exit code. If `tg-timer` itself fails after the command ran (for example while processing its output), the command's exit code is still returned, the last-run log is still written with the exit code and a `note:` line, and a failure notice is sent when one was due.
 - If both Telegram upload attempts fail, `telegramTimerRun` returns `notified: false` but does not replace the wrapped command's exit code.
 
 ## Development scripts
