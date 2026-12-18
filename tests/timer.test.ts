@@ -528,7 +528,7 @@ test("keeps structured failure reports useful without links or versions", async 
     configuration: { botToken: "token", chatId: "chat" },
     env: { HOME: directory, XDG_CONFIG_HOME: directory },
     fetch: async (_input, init) => {
-      caption = String((init?.body as FormData).get("caption"))
+      caption = String((init?.body as FormData | undefined)?.get("caption"))
       return new Response(JSON.stringify({ ok: true }), { status: 200 })
     },
     name: "registry updater",
@@ -694,7 +694,8 @@ test("limits an included log file and the notification document", async () => {
     configuration: { botToken: "token", chatId: "chat" },
     env: { HOME: directory },
     fetch: async (_input, init) => {
-      documentText = await ((init?.body as FormData).get("document") as File).text()
+      const documentFile = (init?.body as FormData | undefined)?.get("document") as File
+      documentText = await documentFile.text()
       return new Response(JSON.stringify({ ok: true }))
     },
     logFile,
@@ -774,6 +775,7 @@ test("caps fallback detail at the last three output lines", async () => {
   let caption = ""
   const result = await telegramTimerRun({
     command: commandFor(
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: literal source code passed to a subprocess
       "for (let step = 1; step <= 5; step += 1) process.stderr.write(`step ${step} done\\n`); process.exit(1)",
     ),
     configuration: { botToken: "token", chatId: "chat" },
@@ -901,7 +903,7 @@ test("keeps the child exit code and writes a bounded last-run log for output ove
     configuration: { botToken: "token", chatId: "chat" },
     env: { HOME: directory, XDG_CONFIG_HOME: directory },
     fetch: async (_input, init) => {
-      const file = (init?.body as FormData).get("document") as File
+      const file = (init?.body as FormData | undefined)?.get("document") as File
       documents.push(`${file.size}`)
       return new Response(JSON.stringify({ ok: true }), { status: 200 })
     },
