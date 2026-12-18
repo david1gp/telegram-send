@@ -12,6 +12,11 @@
     "indentStyle": "space",
     "lineWidth": 120
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "javascript": {
     "formatter": {
       "semicolons": "asNeeded"
@@ -24,6 +29,12 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "a11y": {
+        "useSemanticElements": "warn",
+        "noStaticElementInteractions": "warn",
+        "useKeyWithClickEvents": "warn",
+        "noLabelWithoutControl": "warn"
+      },
       "suspicious": {
         "noExplicitAny": "off",
         "noTsIgnore": "off"
