@@ -62,6 +62,7 @@ function htmlTextSplit(text: string, limit: number): string[] {
     const tagRegex = /<\/?([a-zA-Z0-9]+)(?:\s+[^>]*)?>/g
     let match: RegExpExecArray | null
     const tags = [...initialTags]
+    // biome-ignore lint/suspicious/noAssignInExpressions: standard regex exec loop idiom
     while ((match = tagRegex.exec(seg)) !== null) {
       const fullTag = match[0]!
       const tagName = match[1]!.toLowerCase()

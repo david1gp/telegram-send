@@ -21,6 +21,7 @@ function summaryTextValue(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined
   const text = value
     .trim()
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: intentional, replaces control characters with spaces
     .replace(/[\u0000-\u001f\u007f]/g, " ")
     .slice(0, maxFieldLength)
   return text || undefined

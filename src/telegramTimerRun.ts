@@ -26,7 +26,9 @@ const timerFailureReasonMaxLength = 160
 const timerFailureReasonMaxLines = 3
 const timerFailureDetailMaxLength = 400
 const timerFailureTextMaxLength = 300
+// biome-ignore lint/suspicious/noControlCharactersInRegex: intentional, strips terminal ANSI escape sequences
 const timerAnsiEscapePattern = /\x1B\[[0-9;?]*[ -/]*[@-~]|\x1B\][^\x07\x1B]*(?:\x07|\x1B\\)/g
+// biome-ignore lint/suspicious/noControlCharactersInRegex: intentional, sanitizes control characters from output
 const timerControlCharacterPattern = /[\u0000-\b\v\f\u000E-\u001F\u007F]/g
 
 type TimerCommandExit = Readonly<{ code: number; signal?: string }>
